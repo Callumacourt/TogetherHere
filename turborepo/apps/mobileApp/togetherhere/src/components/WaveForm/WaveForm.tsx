@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
-import { View } from 'react-native-reanimated/lib/typescript/Animated';
+import { Ref } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 function seededRandom(seed: number) {
   let s = seed;
@@ -9,23 +9,39 @@ function seededRandom(seed: number) {
   };
 }
 
-export default function WaveForm({ seed }: { seed: number }) {
+export default function WaveForm({
+  seed,
+  onLayout,
+  ref,
+}: {
+  seed: number;
+  onLayout: () => void;
+  ref: Ref<View>;
+}) {
   const rand = seededRandom(seed);
   const waves = Array.from({ length: 12 }, () => rand() * 50 + 10);
 
   return (
     <View
-      onTouchStart={(e) => e.stopPropagation()}
-      style={styles.waveContainer}
+      onLayout={onLayout}
+      ref={ref}
+      style={styles.wrapper}
+      collapsable={false}
     >
-      {waves.map((height, i) => (
-        <View key={i} style={[styles.wave, { height }]} />
-      ))}
+      <View
+        onTouchStart={(e) => e.stopPropagation()}
+        style={styles.waveContainer}
+      >
+        {waves.map((height, i) => (
+          <View key={i} style={[styles.wave, { height }]} />
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: { position: 'absolute', opacity: 0 },
   wave: {},
   waveContainer: {},
 });
