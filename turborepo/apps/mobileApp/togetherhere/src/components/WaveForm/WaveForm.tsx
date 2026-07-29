@@ -19,7 +19,7 @@ export default function WaveForm({
   ref: Ref<View>;
 }) {
   const rand = seededRandom(seed);
-  const waves = Array.from({ length: 12 }, () => rand() * 50 + 10);
+  const waves = Array.from({ length: 12 }, () => rand() * 12 + 4);
 
   return (
     <View
@@ -42,6 +42,15 @@ export default function WaveForm({
 
 const styles = StyleSheet.create({
   wrapper: { position: 'absolute', opacity: 0 },
-  wave: {},
-  waveContainer: {},
+  waveContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  wave: {
+    width: 2,
+    backgroundColor: 'red',
+    borderRadius: 25,
+  },
 });

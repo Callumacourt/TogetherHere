@@ -6,9 +6,9 @@ import {
   Layer,
   Images,
 } from '@maplibre/maplibre-react-native';
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { captureRef } from 'react-native-view-shot';
-import { Image, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { MapBounds, NoteList } from '../../../types/types';
 import WaveForm from '../WaveForm/WaveForm';
 
@@ -47,11 +47,14 @@ export default function MapComponent() {
   // Called when data is missing an image
   const addToPending = (event: NativeSyntheticEvent<{ image: string }>) => {
     const noteId = event.nativeEvent.image;
+    if (!notesInBounds.some((note) => note.id === noteId)) return;
     // Skip if already in either array
     if (pendingImageRender.includes(noteId)) return;
     if (images[noteId]) return;
-    const updated = [...pendingImageRender, noteId];
-    setPendingImageRender(updated);
+    setPendingImageRender((prev) => {
+      if (prev.includes(noteId)) return prev;
+      return [...prev, noteId];
+    });
   };
 
   // Snap a png of the rendered waveform and append it to the image
@@ -71,33 +74,49 @@ export default function MapComponent() {
 
   // Fetch all voice notes within map bounds
   useEffect(() => {
+    if (!mapBounds) return;
     (async () => {
-      if (!mapBounds) return;
       const { data, error } = await fetchNotes(mapBounds);
       if (error) {
         console.error(error);
         return;
       }
       setNotesInBounds(data);
+      console.log('notes in bounds', notesInBounds);
     })();
     return () => {};
   }, [mapBounds]);
 
   // Callback on map nav
-  const handleRegionChange = async () => {
+
+  const handleRegionChange = useCallback(async () => {
     if (!mapElement.current) {
       throw new Error('No map element defined');
     }
 
     const bounds = await mapElement.current.getBounds();
     const [west, south, east, north] = bounds;
-    setMapBounds({ minLng: west, minLat: south, maxLng: east, maxLat: north });
-  };
+    if (
+      !mapBounds ||
+      mapBounds.minLng !== west ||
+      mapBounds.minLat !== south ||
+      mapBounds.maxLng !== east ||
+      mapBounds.maxLat !== north
+    ) {
+      setMapBounds({
+        minLng: west,
+        minLat: south,
+        maxLng: east,
+        maxLat: north,
+      });
+    }
+  }, [mapBounds]);
 
   return (
     <View style={styles.map}>
       <Map
         ref={mapElement}
+        logo={false}
         onRegionDidChange={handleRegionChange}
         mapStyle={'https://tiles.openfreemap.org/styles/dark'}
       >
@@ -105,10 +124,14 @@ export default function MapComponent() {
           <Layer
             id="notes-layer"
             type="symbol"
-            layout={{ 'icon-image': ['get', 'icon'] }}
+            layout={{
+              'icon-image': ['get', 'icon'],
+              'icon-size': 1,
+              'icon-allow-overlap': true,
+            }}
           />
-          <Images images={images} onImageMissing={addToPending} />
         </GeoJSONSource>
+        <Images images={images} onImageMissing={addToPending} />
       </Map>
       <View>
         {/* create waveform from noteids without image */}

@@ -8,12 +8,12 @@ export default function HomeScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
+        <MapComponent />
         <View style={styles.heroSection}>
           <Link style={styles.button} href={'/AccountScreen'}>
             Accounts page
           </Link>
         </View>
-        <MapComponent />
       </SafeAreaView>
     </ThemedView>
   );

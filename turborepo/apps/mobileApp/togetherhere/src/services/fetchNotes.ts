@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import type { MapBounds } from '../../types/types';
 
 export async function fetchNotes(mapBounds: MapBounds) {
+  console.log('calling fetchnotes');
   try {
     const notes = await supabase.rpc('notes_in_bounds', {
       min_lng: mapBounds.minLng,
