@@ -43,12 +43,18 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "web": "expo start --web",
-    "lint": "expo lint"
+    "start": "expo start --dev-client",
+    "android:pair": "scripts/android.sh pair",
+    "android:connect": "scripts/android.sh connect",
+    "android:build": "scripts/android.sh build",
+    "android:start": "scripts/android.sh start",
+    "build:android:cloud": "eas build --profile development --platform android",
+    "build:ios:device": "eas build --profile development-device --platform ios",
+    "device:register": "eas device:create",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "check": "tsc --noEmit && expo lint",
+    "web": "expo start --web"
   },
   "private": true
 }

@@ -20,3 +20,5 @@ export type NoteList = {
   photo_url: string;
   geography: string;
 }[];
+
+export type NotePoint = { id: string; lat: number; lng: number };
