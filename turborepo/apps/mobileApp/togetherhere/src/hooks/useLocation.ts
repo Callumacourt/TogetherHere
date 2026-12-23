@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import * as location from 'expo-location';
-import haversine from 'haversine-distance';
-import type { Coordinate } from '../../types/types';
+
 
 export default function useLocation() {
   const [userLocation, setUserLocation] =
@@ -18,10 +17,17 @@ export default function useLocation() {
 
   async function startWatching() {
     if (watching.current === true) return;
+    watching.current = true;
     const { status } = await location.requestForegroundPermissionsAsync();
 
     if (status !== 'granted') {
       setError('Location access denied');
+      watching.current = false;
+      return;
+    }
+
+    if (watching.current !== true) {
+      stopWatching();
       return;
     }
 
@@ -30,7 +36,7 @@ export default function useLocation() {
       locationCallback,
     );
 
-    watching.current = true;
+    if (watching.current !== true) stopWatching();
   }
 
   function stopWatching() {
@@ -57,14 +63,6 @@ export default function useLocation() {
     }
   }
 
-  function withinDistance(target: Coordinate, radiusMeters = 15) {
-    if (!userLocation || !userLocation.coords.accuracy) return false;
-    return (
-      haversine(target, userLocation.coords) <=
-      radiusMeters + userLocation.coords.accuracy
-    );
-  }
-
   useEffect(() => {
     (async () => {
       startWatching();
@@ -81,6 +79,5 @@ export default function useLocation() {
     startWatching,
     stopWatching,
     getLocationOnce,
-    withinDistance,
   };
 }
