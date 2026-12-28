@@ -3,14 +3,11 @@ import {
   Map,
   Layer,
   Images,
-  ViewStateChangeEvent,
   PressEvent,
   PressEventWithFeatures,
 } from '@maplibre/maplibre-react-native';
-import { useState, useCallback } from 'react';
 import { NativeSyntheticEvent, StyleSheet, View } from 'react-native';
-import { MapBounds } from '../../../types/types';
-import useClusters from '@/hooks/useClusters';
+import useClusters from '@/hooks/useNotes';
 import useMarkerImages from '@/hooks/useMarkerImages';
 import WaveForm from '../WaveForm/WaveForm';
 
@@ -31,10 +28,7 @@ const handleClick = (e: NativeSyntheticEvent<PressEventWithFeatures>) => {
 }
 
 export default function MapComponent() {
-  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
-  const [mapZoom, setMapZoom] = useState(0);
-
-  const { notes, clusters } = useClusters(mapBounds, mapZoom);
+  const { notes, noteFeatures } = useClusters();
   const {
     images,
     pendingImageRender,
@@ -43,35 +37,20 @@ export default function MapComponent() {
     handleLayout,
   } = useMarkerImages(notes);
 
-  // Callback on map nav: the event already carries bounds + zoom
-  const handleRegionChange = useCallback(
-    (event: NativeSyntheticEvent<ViewStateChangeEvent>) => {
-      const { bounds, zoom } = event.nativeEvent;
-      const [west, south, east, north] = bounds;
-      setMapZoom(zoom);
-      setMapBounds((prev) =>
-        prev &&
-        prev.minLng === west &&
-        prev.minLat === south &&
-        prev.maxLng === east &&
-        prev.maxLat === north
-          ? prev
-          : { minLng: west, minLat: south, maxLng: east, maxLat: north },
-      );
-    },
-    [],
-  );
 
   return (
     <View style={styles.map}>
       <Map
         logo={false}
-        onRegionDidChange={handleRegionChange}
         mapStyle={'https://tiles.openfreemap.org/styles/dark'}
       >
         <GeoJSONSource 
           id="notes-source" 
-          data={clusters} 
+          data={noteFeatures} 
+          cluster={true}
+          clusterRadius={40}
+          clusterMaxZoom={16}
+          clusterMinPoints={2}
           onPress={(press: NativeSyntheticEvent<PressEventWithFeatures>) => {
             console.log(press.nativeEvent.features)
         }}>
