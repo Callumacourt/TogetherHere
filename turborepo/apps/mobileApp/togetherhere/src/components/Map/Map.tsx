@@ -59,11 +59,26 @@ export default function MapComponent() {
             type='circle'
             filter={['has', 'point_count']}
             paint={{
-              "circle-color": 'red',
+              "circle-color": 'white',
               "circle-radius": 25,
             }}
-
           />
+
+          <Layer
+            id="cluster-count"
+            type='symbol'
+            filter={['has', 'point_count']}
+            layout={{
+              "text-field":  ["get", "point_count_abbreviated"],
+              'text-font': ['Noto Sans Regular'],
+              'text-size': 14,
+              'text-allow-overlap': true,
+            }}
+            paint={{
+              "text-color": 'black'
+            }}
+          />
+
           <Layer
             id="notes-layer"
             type="symbol"
