@@ -4,6 +4,8 @@ import {
   Layer,
   Images,
   ViewStateChangeEvent,
+  PressEvent,
+  PressEventWithFeatures,
 } from '@maplibre/maplibre-react-native';
 import { useState, useCallback } from 'react';
 import { NativeSyntheticEvent, StyleSheet, View } from 'react-native';
@@ -21,11 +23,18 @@ const hashString = (str: string) => {
   return Math.abs(hash);
 };
 
+const handleClick = (e: NativeSyntheticEvent<PressEventWithFeatures>) => {
+
+  // if it has multiple copies of both i.e. two coordinate sets then it's a cluster so we handle cluster click
+  console.log(e.nativeEvent.features)
+  // else we handle a single click (loading, opening etc)
+}
+
 export default function MapComponent() {
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
   const [mapZoom, setMapZoom] = useState(0);
 
-  const { notes, noteFeatures } = useClusters(mapBounds, mapZoom);
+  const { notes, clusters } = useClusters(mapBounds, mapZoom);
   const {
     images,
     pendingImageRender,
@@ -60,10 +69,26 @@ export default function MapComponent() {
         onRegionDidChange={handleRegionChange}
         mapStyle={'https://tiles.openfreemap.org/styles/dark'}
       >
-        <GeoJSONSource id="notes-source" data={noteFeatures}>
+        <GeoJSONSource 
+          id="notes-source" 
+          data={clusters} 
+          onPress={(press: NativeSyntheticEvent<PressEventWithFeatures>) => {
+            console.log(press.nativeEvent.features)
+        }}>
+          <Layer
+            id="cluster-layer"
+            type='circle'
+            filter={['has', 'point_count']}
+            paint={{
+              "circle-color": 'red',
+              "circle-radius": 25,
+            }}
+
+          />
           <Layer
             id="notes-layer"
             type="symbol"
+            filter= {['!', ["has", "point_count"]]}
             layout={{
               'icon-image': ['get', 'icon'],
               'icon-size': 1,

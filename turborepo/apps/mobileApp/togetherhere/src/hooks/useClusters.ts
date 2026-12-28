@@ -31,12 +31,12 @@ export default function useClusters(
     return idx;
   }, [noteFeatures]);
 
-  const clusters = useMemo(() => {
-    if (!mapBounds) return [];
-    return index.getClusters(
+  const clusters = useMemo<GeoJSON.FeatureCollection>(() => {
+    if (!mapBounds) return {type: 'FeatureCollection', features: []}
+    return {type: 'FeatureCollection' as const, features: index.getClusters(
       [mapBounds.minLng, mapBounds.minLat, mapBounds.maxLng, mapBounds.maxLat],
       Math.floor(mapZoom),
-    );
+    )};
   }, [index, mapBounds, mapZoom]);
 
   // Load all notes on mount
