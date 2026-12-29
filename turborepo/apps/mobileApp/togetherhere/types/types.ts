@@ -21,4 +21,12 @@ export type NoteList = {
   geography: string;
 }[];
 
-export type NotePoint = { id: string; lat: number; lng: number };
+export type NotePoint = { 
+  id: string; 
+  created_at: string, 
+  lat: number; 
+  lng: number, 
+  audioUrl: string, 
+  duration_s: number, 
+  photo_url: string 
+};

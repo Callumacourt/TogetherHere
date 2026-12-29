@@ -10,6 +10,10 @@ import { NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import useClusters from '@/hooks/useNotes';
 import useMarkerImages from '@/hooks/useMarkerImages';
 import WaveForm from '../WaveForm/WaveForm';
+import { useCallback, useState } from 'react';
+import { NotePoint } from '../../../types/types';
+import NotePopup from '../Modal/NotePopup';
+import { supabase } from '@/lib/supabase';
 
 const hashString = (str: string) => {
   let hash = 0;
@@ -20,12 +24,6 @@ const hashString = (str: string) => {
   return Math.abs(hash);
 };
 
-const handleClick = (e: NativeSyntheticEvent<PressEventWithFeatures>) => {
-
-  // if it has multiple copies of both i.e. two coordinate sets then it's a cluster so we handle cluster click
-  console.log(e.nativeEvent.features)
-  // else we handle a single click (loading, opening etc)
-}
 
 export default function MapComponent() {
   const { notes, noteFeatures } = useClusters();
@@ -37,6 +35,26 @@ export default function MapComponent() {
     handleLayout,
   } = useMarkerImages(notes);
 
+  const [selectedNote, setSelectedNote] = useState <NotePoint | null>(null);
+  const handleClose = () => {setSelectedNote(null)};
+
+  const handleClick = useCallback((e: NativeSyntheticEvent<PressEventWithFeatures>) => {
+  const features = e.nativeEvent.features;
+  const feature = features[0];
+  const props = feature.properties;
+
+  if (!props) return;
+  if (props?.cluster === true) {
+    
+    // we render a pop up with scrollable select of all notes in the cluster
+  } else {
+    // we get the id and pull the note info associated with it
+    const noteId = (props["id"]);
+    const data = notes.find(note => note.id === noteId);
+    if (!data) throw new Error("Error fetching note data")
+      setSelectedNote(data);
+  }
+  }, [notes])
 
   return (
     <View style={styles.map}>
@@ -51,9 +69,7 @@ export default function MapComponent() {
           clusterRadius={40}
           clusterMaxZoom={16}
           clusterMinPoints={2}
-          onPress={(press: NativeSyntheticEvent<PressEventWithFeatures>) => {
-            console.log(press.nativeEvent.features)
-        }}>
+          onPress={handleClick}>
           <Layer
             id="cluster-layer"
             type='circle'
@@ -92,6 +108,7 @@ export default function MapComponent() {
         </GeoJSONSource>
         <Images images={images} onImageMissing={addToPending} />
       </Map>
+      <NotePopup note={selectedNote} onClose={handleClose}/>
       <View>
         {/* render waveforms for notes without an image, then capture them */}
         {pendingImageRender.map((id) => (
