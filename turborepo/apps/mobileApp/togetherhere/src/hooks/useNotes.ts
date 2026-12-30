@@ -18,7 +18,7 @@ const toFeatureCollection = (
 export default function useNotes(
 ) {
   const [notes, setNotes] = useState<NotePoint[]>([]);
-  const noteFeatures = useMemo(() => toFeatureCollection(notes), [notes]);
+  const noteFeatures = useMemo(() => toFeatureCollection(notes), [notes]) ;
 
   // Load all notes on mount
   useEffect(() => {

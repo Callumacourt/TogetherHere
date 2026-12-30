@@ -11,13 +11,13 @@ export default function RootLayout() {
         const {
           data: { session },
         } = await supabase.auth.getSession();
-
+  
         if (!session) {
-          const { error } = await supabase.auth.signInAnonymously();
+          const { error, data } = await supabase.auth.signInAnonymously();
+          console.log(data.user?.id)
           if (error) throw new Error('Anonymous sign-in failed', { cause: error });
         }
       } catch (e) {
-        console.error('[auth]', e);
       } finally {
         setAuthReady(true);
       }

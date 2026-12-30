@@ -22,7 +22,6 @@ export const supabase = createClient(
   },
 );
 
-// Only refresh tokens while the app is in the foreground (from the Supabase React Native quickstart)
 AppState.addEventListener('change', (state) => {
   if (state === 'active') {
     supabase.auth.startAutoRefresh();
